@@ -9,31 +9,10 @@ module Pinecone
   class Vector
     include HTTParty
     parser Pinecone::ResponseParser
-
-    attr_reader :base_uri
-
-    def initialize(index_name = nil, host: nil)
-      if host
-        # Direct host targeting (preferred)
-        @base_uri = if host.start_with?("http://", "https://")
-          host
-        elsif host.start_with?("localhost")
-          "http://#{host}" # Use HTTP for localhost
-        else
-          "https://#{host}" # Use HTTPS for production hosts
-        end
-      elsif index_name
-        # Legacy path: call describe_index
-        @base_uri = set_fallback_base_uri(index_name)
-      else
-        raise ArgumentError, "Must provide either index_name or host: parameter"
-      end
-
-      @headers = {
-        "Content-Type" => "application/json",
-        "Accept" => "application/json",
-        "Api-Key" => Pinecone.configuration.api_key
-      }
+    
+    def initialize(base_uri)
+      @base_uri = base_uri
+      @headers = default_headers
     end
 
     def delete(namespace: "", ids: [], delete_all: false, filter: {})
@@ -143,16 +122,15 @@ module Pinecone
         headers: @headers
       }
     end
-
+    
     private
-
-    # https://index_name-project_id.svc.environment.pinecone.io
-    def set_fallback_base_uri(index_name)
-      index_description = Pinecone::Index.new.describe(index_name)
-      raise Pinecone::IndexNotFoundError, "Index #{index_name} does not exist" if index_description.code != 200
-
-      uri = index_description.parsed_response["host"]
-      "https://#{uri}"
+    
+    def default_headers
+     @headers = {
+        "Content-Type" => "application/json",
+        "Accept" => "application/json",
+        "Api-Key" => Pinecone.configuration.api_key
+      }
     end
   end
 end

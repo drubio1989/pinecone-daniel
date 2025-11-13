@@ -2,11 +2,13 @@
 
 require "httparty"
 
+require "pinecone/data_plane"
 require "pinecone/response_parser"
 require "pinecone/client"
 require "pinecone/index"
 require "pinecone/vector"
 require "pinecone/collection"
+require "pinecone/namespace"
 require "pinecone/version"
 
 module Pinecone

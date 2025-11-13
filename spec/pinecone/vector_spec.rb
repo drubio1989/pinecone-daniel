@@ -7,52 +7,8 @@ RSpec.describe Pinecone::Vector do
     skip "Local containers not available" unless dense_container_available?
   end
 
-  let(:dense_index) { Pinecone::Vector.new(host: "localhost:5081") }
-  let(:sparse_index) { Pinecone::Vector.new(host: "localhost:5082") }
-  describe "#initialize" do
-    context "with host parameter" do
-      it "sets base_uri from host" do
-        vector = Pinecone::Vector.new(host: "example.com")
-        expect(vector.base_uri).to eq("https://example.com")
-      end
-
-      it "handles host with https prefix" do
-        vector = Pinecone::Vector.new(host: "https://example.com")
-        expect(vector.base_uri).to eq("https://example.com")
-      end
-
-      it "uses http for localhost" do
-        vector = Pinecone::Vector.new(host: "localhost:5081")
-        expect(vector.base_uri).to eq("http://localhost:5081")
-      end
-    end
-
-    context "with index_name parameter (legacy)" do
-      it "calls set_base_uri for legacy support" do
-        # Mock the legacy path for testing
-        allow_any_instance_of(Pinecone::Index).to receive(:describe).and_return(
-          double("response", code: 200, parsed_response: {"host" => "test-host.pinecone.io"})
-        )
-
-        vector = Pinecone::Vector.new("test-index")
-        expect(vector.base_uri).to eq("https://test-host.pinecone.io")
-      end
-
-      it "raises error when index not found" do
-        allow_any_instance_of(Pinecone::Index).to receive(:describe).and_return(
-          double("response", code: 404)
-        )
-
-        expect { Pinecone::Vector.new("missing-index") }.to raise_error(Pinecone::IndexNotFoundError)
-      end
-    end
-
-    context "without parameters" do
-      it "raises argument error" do
-        expect { Pinecone::Vector.new }.to raise_error(ArgumentError, /Must provide either/)
-      end
-    end
-  end
+  let(:dense_index) { Pinecone::Vector.new("http://localhost:5081") }
+  let(:sparse_index) { Pinecone::Vector.new("http://localhost:5082") }
 
   # Tests using local container
   context "with local container" do
